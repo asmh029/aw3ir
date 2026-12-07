@@ -1,0 +1,99 @@
+<!-- chargement -->
+<div *ngIf="loading">Chargement de la météo...</div>
+
+<!-- météo de la ville sélectionnée -->
+<div *ngIf="meteo">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a routerLink="/">🏠</a>
+      </li>
+      <li class="breadcrumb-item active" aria-current="page">
+        Météo pour {{ meteo.name }}
+      </li>
+    </ol>
+  </nav>
+
+  <div class="card" style="width: 300px; margin: 0 auto">
+    <div class="card-header">
+      {{ meteo.name }} / {{ meteo.dt * 1000 | date : "EEEE d LLLL HH:mm" }}
+    </div>
+    <iframe
+      *ngIf="osmUrl"
+      class="card-img-top"
+      title="Carte OpenStreetMap"
+      width="100%"
+      height="200"
+      frameborder="0"
+      scrolling="no"
+      [src]="osmUrl"
+    >
+    </iframe>
+    <div class="card-body">
+      <h5 class="card-title">
+        <i [ngClass]="iconClass(meteo.weather[0].id, meteo.weather[0].icon)"></i>
+        {{ meteo.main.temp }}
+        <i class="wi wi-celsius"></i>
+      </h5>
+      <p class="card-text">{{ meteo.weather[0].description }}</p>
+      <a
+        class="card-link"
+        [href]="'https://www.google.com/maps/search/?api=1&query=' + latlon"
+        target="_blank"
+        >Voir sur Google Maps</a
+      >
+    </div>
+    <ul class="list-group list-group-flush">
+      <li class="list-group-item">
+        <i class="wi wi-cloud"></i> Nuages : {{ meteo.clouds.all }}%
+      </li>
+      <li class="list-group-item">
+        <i class="wi wi-humidity"></i> Humidité : {{ meteo.main.humidity }}%
+      </li>
+      <li class="list-group-item">
+        <i class="wi wi-windy"></i> Vent : {{ windKmh }} km/h
+      </li>
+      <li class="list-group-item">
+        <i class="wi wi-sunrise"></i> Lever du soleil :
+        {{ meteo.sys.sunrise * 1000 | date : "H:mm" }}
+      </li>
+      <li class="list-group-item">
+        <i class="wi wi-sunset"></i> Coucher du soleil :
+        {{ meteo.sys.sunset * 1000 | date : "H:mm" }}
+      </li>
+    </ul>
+  </div>
+
+  <!-- météo sur les 5 prochains jours -->
+  <div *ngIf="forecast.length > 0">
+    <h4 class="mt-4">Prévisions sur les {{ forecast.length }} prochains jours</h4>
+    <div class="row row-cols-2 row-cols-md-5 g-2">
+      <div class="col" *ngFor="let day of forecast">
+        <div class="card h-100 text-center">
+          <div class="card-header">
+            {{ day.date | date : "EEE d MMM" : "UTC" }}
+          </div>
+          <div class="card-body p-2">
+            <h3><i [ngClass]="iconClass(day.weatherId)"></i></h3>
+            <p class="card-text mb-1">
+              <strong>{{ day.max | number : "1.0-0" }}°</strong>
+              <span class="text-muted"> / {{ day.min | number : "1.0-0" }}°</span>
+            </p>
+            <small class="text-muted">{{ day.description }}</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <hr />
+  <details>
+    <summary>Réponse JSON d'OpenWeatherMap</summary>
+    <pre>{{ meteo | json }}</pre>
+  </details>
+</div>
+
+<div class="alert alert-danger" *ngIf="error">
+  {{ error }}
+  <div class="mt-2"><a routerLink="/">← Retour à l'accueil</a></div>
+</div>
